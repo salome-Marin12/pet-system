@@ -2,49 +2,62 @@ package com.example.mascotas.service;
 
 import com.example.mascotas.model.Mascota;
 import com.example.mascotas.repository.MascotaRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.time.LocalDateTime;
 
 @Service
 public class MascotaService {
 
-    private final MascotaRepository repo;
+    private final MascotaRepository repository;
 
-    public MascotaService(MascotaRepository repo) {
-        this.repo = repo;
+    public MascotaService(MascotaRepository repository) {
+        this.repository = repository;
     }
 
-    public Flux<Mascota> findAll() {
-        return repo.findAll();
+    public Flux<Mascota> listar() {
+        return repository.findAll();
     }
 
-    public Mono<Mascota> findById(Long id) {
-        return repo.findById(id);
+    public Mono<Mascota> crear(Mascota m) {
+        // si no te mandan createdAt, puedes asignarlo aquí
+        LocalDateTime ts = (m.created_at() != null) ? m.created_at() : LocalDateTime.now();
+        Mascota nueva = new Mascota(
+                null,
+                m.nombre(),
+                m.especie(),
+                m.raza(),
+                m.fechaNacimiento(),   // ✅ camelCase
+                m.dueno_nombre(),       // ✅ camelCase
+                m.dueno_telefono(),     // ✅ camelCase
+                ts
+        );
+        return repository.save(nueva);
     }
 
-    public Flux<Mascota> findByEspecie(String especie) {
-        return repo.findByEspecie(especie);
+    public Mono<Mascota> actualizar(Long id, Mascota m) {
+        return repository.findById(id)
+                .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Mascota no encontrada")))
+                .flatMap(old -> {
+                    Mascota actualizada = new Mascota(
+                            id,
+                            m.nombre(),
+                            m.especie(),
+                            m.raza(),
+                            m.fechaNacimiento(),   // ✅ camelCase
+                            m.dueno_nombre(),       // ✅ camelCase
+                            m.dueno_telefono(),     // ✅ camelCase
+                            m.created_at() != null ? m.created_at() : old.created_at()
+                    );
+                    return repository.save(actualizada);
+                });
     }
 
-    public Mono<Mascota> create(Mascota m) {
-        return repo.save(new Mascota(null, m.nombre(), m.especie(), m.raza(), m.fecha_nacimiento(), m.duenio_nombre(), m.duenio_telefono()));
-    }
-
-    public Mono<Mascota> update(Long id, Mascota m) {
-        return repo.findById(id)
-                .flatMap(existing -> repo.save(new Mascota(
-                        id,
-                        m.nombre(),
-                        m.especie(),
-                        m.raza(),
-                        m.fecha_nacimiento(),
-                        m.duenio_nombre(),
-                        m.duenio_telefono()
-                )));
-    }
-
-    public Mono<Void> delete(Long id) {
-        return repo.deleteById(id);
+    public Mono<Void> eliminar(Long id) {
+        return repository.deleteById(id);
     }
 }

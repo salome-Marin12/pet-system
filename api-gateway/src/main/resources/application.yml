@@ -1,26 +1,18 @@
 server:
   port: 8080
 
+# application.yml del API Gateway
 spring:
-  application:
-    name: api-gateway
-
   cloud:
     gateway:
       routes:
         - id: mascotas-route
-          uri: http://localhost:8081
+          uri: http://localhost:8081          # o lb://mascotas-service
           predicates:
-            - Path=/api/mascotas/**
+            - Path=/mascotas/**
           filters:
-            - StripPrefix=1
+            - RewritePath=/mascotas(?<s>/?.*), /api/mascotas${s}
 
-        - id: citas-route
-          uri: http://localhost:8082
-          predicates:
-            - Path=/api/citas/**
-          filters:
-            - StripPrefix=1
 
 management:
   endpoints:

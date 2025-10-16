@@ -1,3 +1,4 @@
+# application.yml de mascotas-service
 server:
   port: 8081
 
@@ -5,7 +6,7 @@ spring:
   application:
     name: mascotas-service
   r2dbc:
-    url: r2dbc:mysql://localhost:3306/veterinaria_db   # <— antes mascotas_db
+    url: r2dbc:mysql://127.0.0.1:3306/veterinaria_db
     username: root
     password: ""
     pool:

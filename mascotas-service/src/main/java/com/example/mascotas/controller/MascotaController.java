@@ -1,52 +1,46 @@
 package com.example.mascotas.controller;
 
 import com.example.mascotas.model.Mascota;
-import com.example.mascotas.service.MascotaService;
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
+import com.example.mascotas.repository.MascotaRepository;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping("/mascotas")
+@RequestMapping("/api/mascotas")
 public class MascotaController {
 
-    private final MascotaService service;
+    private final MascotaRepository repository;
 
-    public MascotaController(MascotaService service) {
-        this.service = service;
+    public MascotaController(MascotaRepository repository) {
+        this.repository = repository;
     }
 
     @GetMapping
-    public Flux<Mascota> all() {
-        return service.findAll();
-    }
-
-    @GetMapping("/{id}")
-    public Mono<Mascota> byId(@PathVariable Long id) {
-        return service.findById(id);
-    }
-
-    @GetMapping("/especie/{especie}")
-    public Flux<Mascota> byEspecie(@PathVariable String especie) {
-        return service.findByEspecie(especie);
+    public Flux<Mascota> listar() {
+        return repository.findAll();
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Mono<Mascota> create(@Valid @RequestBody Mascota m) {
-        return service.create(m);
+    public Mono<Mascota> crear(@RequestBody Mascota mascota) {
+        return repository.save(mascota);
     }
 
     @PutMapping("/{id}")
-    public Mono<Mascota> update(@PathVariable Long id, @Valid @RequestBody Mascota m) {
-        return service.update(id, m);
-    }
-
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public Mono<Void> delete(@PathVariable Long id) {
-        return service.delete(id);
+    public Mono<Mascota> actualizar(@PathVariable Long id, @RequestBody Mascota mascota) {
+        return repository.findById(id)
+                .flatMap(m -> {
+                    Mascota actualizada = new Mascota(
+                            id,
+                            mascota.nombre(),
+                            mascota.especie(),
+                            mascota.raza(),
+                            mascota.fechaNacimiento(),   // ✅ corregido
+                            mascota.dueno_nombre(),       // ✅ corregido
+                            mascota.dueno_telefono(),     // ✅ corregido
+                            mascota.created_at()          // ✅ corregido
+                    );
+                    return repository.save(actualizada);
+                });
     }
 }
