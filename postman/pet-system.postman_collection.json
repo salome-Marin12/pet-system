@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "Pet System - Gateway",
+    "_postman_id": "4f9f6d8e-0c2e-4b2e-9f5a-000000000001",
+    "description": "Colección para probar Mascotas y Citas a través del API Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Mascotas",
+      "item": [
+        {
+          "name": "Listar todas",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/mascotas"
+          }
+        },
+        {
+          "name": "Crear mascota",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"Rocky\", \"especie\": \"perro\", \"raza\": \"Bulldog\", \"fecha_nacimiento\": \"2022-03-01\", \"duenio_nombre\": \"María Torres\", \"duenio_telefono\": \"3120000000\"}"
+            },
+            "url": "{{base_url}}/api/mascotas"
+          }
+        },
+        {
+          "name": "Obtener por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/mascotas/1"
+          }
+        },
+        {
+          "name": "Buscar por especie",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/mascotas/especie/perro"
+          }
+        },
+        {
+          "name": "Actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"Rocky\", \"especie\": \"perro\", \"raza\": \"Bulldog Francés\", \"fecha_nacimiento\": \"2022-03-01\", \"duenio_nombre\": \"María Torres\", \"duenio_telefono\": \"3120000000\"}"
+            },
+            "url": "{{base_url}}/api/mascotas/1"
+          }
+        },
+        {
+          "name": "Eliminar",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/api/mascotas/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Citas",
+      "item": [
+        {
+          "name": "Listar todas",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/citas"
+          }
+        },
+        {
+          "name": "Crear cita",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mascota_id\": 1, \"fecha\": \"2025-10-20T10:00:00\", \"motivo\": \"Desparasitación\", \"veterinario\": \"Dra. Ruiz\", \"estado\": \"PROGRAMADA\"}"
+            },
+            "url": "{{base_url}}/api/citas"
+          }
+        },
+        {
+          "name": "Obtener por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/citas/1"
+          }
+        },
+        {
+          "name": "Por mascota",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/citas/mascota/1"
+          }
+        },
+        {
+          "name": "En rango de fechas",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/citas/rango?from=2025-10-19T00:00:00&to=2025-10-21T23:59:59"
+          }
+        },
+        {
+          "name": "Actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"mascota_id\": 1, \"fecha\": \"2025-10-21T11:30:00\", \"motivo\": \"Vacuna refuerzo\", \"veterinario\": \"Dr. López\", \"estado\": \"PROGRAMADA\"}"
+            },
+            "url": "{{base_url}}/api/citas/1"
+          }
+        },
+        {
+          "name": "Eliminar",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/api/citas/1"
+          }
+        }
+      ]
+    }
+  ]
+}
